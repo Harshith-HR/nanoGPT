@@ -124,7 +124,8 @@ def generate_text(model, encode, decode, ctx, prompt, max_new_tokens, temperatur
     with torch.no_grad():
         with ctx:
             y = model.generate(x, max_new_tokens, temperature=temperature, top_k=top_k)
-            return decode(y[0].tolist())
+            # Decode only the newly generated tokens so it doesn't repeat the user's prompt
+            return decode(y[0][x.shape[1]:].tolist())
 
 
 # -----------------------------------------------------------------------------
@@ -176,7 +177,7 @@ with st.sidebar:
 
 
 # Main Page Hero
-st.markdown('<div class="hero"><h1>nanoGPT Studio</h1><p>Interactive generation interface powered by Andrej Karpathy\'s nanoGPT</p></div>', unsafe_allow_html=True)
+st.markdown('<div class="hero"><h1>nanoGPT Studio</h1></div>', unsafe_allow_html=True)
 
 try:
     model, encode, decode, ctx = load_model(init_from=init_from, out_dir=out_dir, device=device_choice)
@@ -193,29 +194,24 @@ else:
     # Status Badge
     st.markdown('<div style="text-align:center"><span class="badge badge-ready"><span class="badge-dot"></span> Model Ready</span></div>', unsafe_allow_html=True)
 
-    # Welcome Card
-    st.markdown('''
-    <div class="welcome-card">
-        <h3>Welcome!</h3>
-        <p>Try prompting the model. By default, GPT-2 generates continuous text mimicking web articles. If you loaded the Shakespeare model, it will generate character dialogue instead!</p>
-        <div class="example-chips">
-            <span class="chip">The secret to a happy life is</span>
-            <span class="chip">def fibonacci(n):</span>
-            <span class="chip">JULIET:</span>
-        </div>
-    </div>
-    ''', unsafe_allow_html=True)
+    # Chat State Initialization
+    if "messages" not in st.session_state:
+        st.session_state["messages"] = []
 
-    # Prompt Input
-    prompt = st.text_area("✍️ Your Prompt:", value="The secret to a happy life is", height=150)
-    
-    # Generate Button
-    if st.button("Generate ✨", use_container_width=True, type="primary"):
-        if not prompt.strip():
-            st.warning("Please enter a prompt.")
-        else:
+    # Display Chat History
+    for msg in st.session_state["messages"]:
+        st.chat_message(msg["role"]).markdown(msg["content"])
+
+    # Chat Input
+    if prompt := st.chat_input("Type your message here..."):
+        # Display user message instantly
+        st.session_state["messages"].append({"role": "user", "content": prompt})
+        st.chat_message("user").markdown(prompt)
+
+        with st.chat_message("assistant"):
             with st.spinner("Model is generating..."):
                 try:
+                    # Provide the most recent prompt (context could be stringed together for bigger models)
                     generated_output = generate_text(
                         model=model, 
                         encode=encode, 
@@ -228,7 +224,7 @@ else:
                         device=device_choice
                     )
                     
-                    st.markdown("### Output")
-                    st.code(generated_output, language="text")
+                    st.markdown(generated_output)
+                    st.session_state["messages"].append({"role": "assistant", "content": generated_output})
                 except Exception as e:
                     st.error(f"Generation failed: {e}")
