@@ -137,12 +137,12 @@ with st.sidebar:
     st.markdown('<p class="sidebar-title">Settings</p>', unsafe_allow_html=True)
     
     # Model Configuration
-    model_choice = st.selectbox("Model", ["gpt2", "gpt2-medium", "gpt2-large", "resume (local char/model)"])
+    model_choice = st.selectbox("Model", ["resume (Custom Model)", "gpt2", "gpt2-medium", "gpt2-large"])
     init_from = "resume" if "resume" in model_choice else model_choice
     
     out_dir = 'out'
     if init_from == "resume":
-        out_dir = st.text_input("Local Out Dir", value="out-shakespeare-char")
+        out_dir = st.text_input("Local Out Dir", value="out-custom")
         
     device_choice = st.selectbox("Device", ["cpu", "cuda"] if torch.cuda.is_available() else ["cpu"])
     
@@ -177,7 +177,7 @@ with st.sidebar:
 
 
 # Main Page Hero
-st.markdown('<div class="hero"><h1>nanoGPT Studio</h1></div>', unsafe_allow_html=True)
+st.markdown('<div class="hero"><h1>LLM Research Studio</h1><p>Proprietary Base-Model Generation Interface</p></div>', unsafe_allow_html=True)
 
 try:
     model, encode, decode, ctx = load_model(init_from=init_from, out_dir=out_dir, device=device_choice)
@@ -193,6 +193,19 @@ if model is None:
 else:
     # Status Badge
     st.markdown('<div style="text-align:center"><span class="badge badge-ready"><span class="badge-dot"></span> Model Ready</span></div>', unsafe_allow_html=True)
+    
+    # Welcome Card
+    st.markdown('''
+    <div class="welcome-card">
+        <h3>Welcome to the Engine!</h3>
+        <p>This engine utilizes Byte-Pair Encoding (BPE) for advanced contextual responses. Try prompting the system using concepts embedded within your custom dataset:</p>
+        <div class="example-chips">
+            <span class="chip">Artificial intelligence represents</span>
+            <span class="chip">The mechanism of self-attention</span>
+            <span class="chip">Ethical AI protocols</span>
+        </div>
+    </div>
+    ''', unsafe_allow_html=True)
 
     # Chat State Initialization
     if "messages" not in st.session_state:
