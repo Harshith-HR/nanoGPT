@@ -13,8 +13,8 @@ wandb_project = 'custom-bpe-network'
 wandb_run_name = 'run-1'
 
 dataset = 'custom_dataset'
-gradient_accumulation_steps = 1
-batch_size = 64
+gradient_accumulation_steps = 4
+batch_size = 16
 block_size = 256 # context length
 
 # Network Architecture (High performance, low footprint)
