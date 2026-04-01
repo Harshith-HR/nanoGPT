@@ -119,13 +119,24 @@ def load_model(init_from='gpt2', out_dir='out', device='cpu'):
     return model, encode, decode, ctx
 
 def generate_text(model, encode, decode, ctx, prompt, max_new_tokens, temperature, top_k, device):
-    start_ids = encode(prompt)
+    # Format the prompt exactly like the training data so the model knows the pattern
+    formatted_prompt = f"Question: {prompt}\nAnswer:"
+    start_ids = encode(formatted_prompt)
     x = (torch.tensor(start_ids, dtype=torch.long, device=device)[None, ...])
     with torch.no_grad():
         with ctx:
             y = model.generate(x, max_new_tokens, temperature=temperature, top_k=top_k)
-            # Decode only the newly generated tokens so it doesn't repeat the user's prompt
-            return decode(y[0][x.shape[1]:].tolist())
+            # Decode only the newly generated tokens (not the prompt)
+            raw_output = decode(y[0][x.shape[1]:].tolist())
+
+    # Stop at the end-of-answer token or if a new Question: starts
+    end_token = "<|endofanswer|>"
+    if end_token in raw_output:
+        raw_output = raw_output.split(end_token)[0]
+    if "Question:" in raw_output:
+        raw_output = raw_output.split("Question:")[0]
+
+    return raw_output.strip()
 
 
 # -----------------------------------------------------------------------------
