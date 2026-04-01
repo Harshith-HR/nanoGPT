@@ -7,11 +7,11 @@ import numpy as np
 # GPT-2 BPE tokenizer is standard for production-level LLMs
 
 data_dir = os.path.dirname(__file__)
-input_file_path = os.path.join(data_dir, 'input.txt')
+input_file_path = os.path.join(data_dir, 'qa_input.txt')
 
 # If the user hasn't provided custom data yet, we generate a high-quality academic sample dataset
 if not os.path.exists(input_file_path):
-    print("No input.txt found. Generating a custom academic AI dataset...")
+    print("No qa_input.txt found. Run generate_qa_data.py first!")
     sample_data = """
 # Deep Learning and Artificial Intelligence: A Primer
 

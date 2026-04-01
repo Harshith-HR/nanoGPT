@@ -18,14 +18,14 @@ batch_size = 16
 block_size = 256 # context length
 
 # Network Architecture (High performance, low footprint)
-n_layer = 6
-n_head = 6
-n_embd = 384
-dropout = 0.2
+n_layer = 4
+n_head = 4
+n_embd = 256
+dropout = 0.4
 
 learning_rate = 1e-3
-max_iters = 2000
-lr_decay_iters = 2000
+max_iters = 700
+lr_decay_iters = 700
 min_lr = 1e-4
 beta2 = 0.99
 
